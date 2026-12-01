@@ -4,12 +4,19 @@ import {
   listAccounts,
   getOtp,
   findAccountByName,
+  listGroups,
+  addAccount,
 } from "./client.js";
 
 const accountShape = z.object({
   id: z.uuid(),
   name: z.string(),
   issuerDomain: z.string().nullable(),
+});
+
+const groupShape = z.object({
+  id: z.uuid(),
+  name: z.string(),
 });
 
 const listAccountsOutput = z.object({
@@ -29,11 +36,21 @@ const whoamiOutput = z.object({
   error: z.string().optional(),
   tokenName: z.string().optional(),
   businessName: z.string().optional(),
-  scopedGroups: z
-    .array(z.object({ id: z.uuid(), name: z.string() }))
-    .optional(),
+  scopedGroups: z.array(groupShape).optional(),
   expiresAt: z.string().optional(),
   accountCount: z.number().int(),
+});
+
+const listGroupsOutput = z.object({
+  groups: z.array(groupShape),
+});
+
+const addAccountOutput = z.object({
+  error: z.string().optional(),
+  id: z.uuid().optional(),
+  name: z.string().optional(),
+  issuerDomain: z.string().nullable().optional(),
+  groups: z.array(groupShape).optional(),
 });
 
 export const toolDefinitions = {
@@ -67,6 +84,46 @@ export const toolDefinitions = {
       "Returns information about the current token and what it has access to, including the business name, token name, scoped groups, account count, and expiration date.",
     inputSchema: z.object({}),
     outputSchema: whoamiOutput,
+  },
+  list_groups: {
+    description:
+      "Returns the groups this token can add accounts to: groups its team member owns or is a group admin of, and only the token's own groups if it is limited to some. Each group includes: id (UUID for add_account's group_ids) and name. Call this before add_account. Returns an empty list if there are none.",
+    inputSchema: z.object({}),
+    outputSchema: listGroupsOutput,
+  },
+  add_account: {
+    description:
+      "Adds one shared 2FA account from its secret and puts it in the chosen groups. Call list_groups first: only groups from list_groups are accepted, and a token limited to groups must put the account in at least one of them. All or nothing: if any input or group id is refused, nothing is added. Returns the new account's id, name, issuerDomain and groups, never a code: call get_otp with the id to read one. Errors start with a code, for example GROUP_REQUIRED or SECRET_INVALID.",
+    inputSchema: z.object({
+      secret: z
+        .string()
+        .describe(
+          "The 2FA secret: a Base32 key, or an otpauth:// link from the setup QR code. One account per call: a Google Authenticator export link (otpauth-migration://) is refused."
+        ),
+      name: z
+        .string()
+        .optional()
+        .describe(
+          "Name for the account, usually the service it signs in to. Required unless secret is an otpauth:// link with an issuer or label."
+        ),
+      issuer_domain: z
+        .string()
+        .optional()
+        .describe(
+          "Optional domain of the service, for example github.com. Looked up from the name when left out."
+        ),
+      description: z
+        .string()
+        .optional()
+        .describe("Optional notes about the account."),
+      group_ids: z
+        .array(z.uuid())
+        .optional()
+        .describe(
+          "Ids of the groups to add the account to, from list_groups. Optional for an unscoped token; at least one for a token limited to groups. Each id once."
+        ),
+    }),
+    outputSchema: addAccountOutput,
   },
 };
 
@@ -157,5 +214,42 @@ export async function handleWhoami(): Promise<ToolResult> {
     })),
     expiresAt: info.expiresAt,
     accountCount: info.accountCount,
+  });
+}
+
+export async function handleListGroups(): Promise<ToolResult> {
+  const groups = await listGroups();
+
+  return result({
+    groups: groups.map((g) => ({
+      id: g.id,
+      name: g.name,
+    })),
+  });
+}
+
+export async function handleAddAccount(args: {
+  secret: string;
+  name?: string;
+  issuer_domain?: string;
+  description?: string;
+  group_ids?: string[];
+}): Promise<ToolResult> {
+  const account = await addAccount({
+    secret: args.secret,
+    name: args.name,
+    issuerDomain: args.issuer_domain,
+    description: args.description,
+    groupIds: args.group_ids,
+  });
+
+  return result({
+    id: account.id,
+    name: account.name,
+    issuerDomain: account.issuerDomain ?? null,
+    groups: (account.groups ?? []).map((g) => ({
+      id: g.id,
+      name: g.name,
+    })),
   });
 }

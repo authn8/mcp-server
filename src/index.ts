@@ -6,6 +6,8 @@ import {
   handleListAccounts,
   handleGetOtp,
   handleWhoami,
+  handleListGroups,
+  handleAddAccount,
 } from "./tools.js";
 
 function formatDate(isoDate: string): string {
@@ -101,6 +103,46 @@ async function main(): Promise<void> {
     async () => {
       try {
         return await handleWhoami();
+      } catch (error) {
+        return toErrorResult(error);
+      }
+    }
+  );
+
+  server.registerTool(
+    "list_groups",
+    {
+      description: toolDefinitions.list_groups.description,
+      inputSchema: toolDefinitions.list_groups.inputSchema,
+      outputSchema: toolDefinitions.list_groups.outputSchema,
+    },
+    async () => {
+      try {
+        return await handleListGroups();
+      } catch (error) {
+        return toErrorResult(error);
+      }
+    }
+  );
+
+  server.registerTool(
+    "add_account",
+    {
+      description: toolDefinitions.add_account.description,
+      inputSchema: toolDefinitions.add_account.inputSchema,
+      outputSchema: toolDefinitions.add_account.outputSchema,
+    },
+    async (args) => {
+      try {
+        return await handleAddAccount(
+          args as {
+            secret: string;
+            name?: string;
+            issuer_domain?: string;
+            description?: string;
+            group_ids?: string[];
+          }
+        );
       } catch (error) {
         return toErrorResult(error);
       }

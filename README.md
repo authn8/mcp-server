@@ -4,6 +4,8 @@ MCP server for [Authn8](https://authn8.com), shared 2FA for teams. It lets AI ag
 fetch TOTP codes for the 2FA accounts your team shares in Authn8, so an agent can
 finish a sign-in without anyone reading a code out of a phone. Every code it fetches
 is recorded in Authn8's access log with the name of the token that asked for it.
+An agent can also add a 2FA account from its secret, for example after it turns on
+2FA for a new service, and put it in your team's groups.
 
 Listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as
 `io.github.authn8/mcp-server`.
@@ -16,7 +18,8 @@ Listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as
   ([how to create an MCP token](https://authn8.com/knowledge-base/how-to-create-an-mcp-token)).
   Tokens start with `pat_`. A token only reaches the 2FA accounts its creator can
   already access, and you can narrow it further to chosen groups and give it an
-  expiry date.
+  expiry date. It can add accounts to groups its creator owns or has Can manage
+  access to, and a token narrowed to groups adds only to those.
 - Node.js 18 or later, if you run the npm package. The hosted endpoint needs nothing
   installed.
 
@@ -29,7 +32,8 @@ Listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as
 | Address | `https://api.authn8.com/mcp` | `npx -y @authn8/mcp-server` |
 | Token | `Authorization: Bearer pat_...` header | `AUTHN8_API_KEY` environment variable |
 
-Both offer the same three tools: `list_accounts`, `get_otp` and `whoami`.
+Both offer the same five tools: `list_accounts`, `get_otp`, `whoami`, `list_groups`
+and `add_account`.
 
 ## Hosted endpoint
 
@@ -185,6 +189,58 @@ Returns information about the current token.
   ],
   "expiresAt": "2027-06-30T23:59:59Z",
   "accountCount": 12
+}
+```
+
+### list_groups
+
+Returns the groups this token can add accounts to, sorted by name: groups the token's
+creator owns or has Can manage access to, and only the token's scoped groups if it has
+any. Call it before `add_account`.
+
+**Example response:**
+```json
+{
+  "groups": [
+    { "id": "cfeba14a-e990-49e8-b6e5-61d63f7d68c8", "name": "Engineering" }
+  ]
+}
+```
+
+### add_account
+
+Adds one 2FA account from its secret and puts it in the chosen groups. The account
+belongs to the token's creator and counts toward the plan's account limit, and the
+secret is encrypted as soon as it arrives.
+
+**Parameters:**
+- `secret` (string, required): a Base32 key, or the `otpauth://` link from the setup
+  QR code. A Google Authenticator export link (`otpauth-migration://`) holds several
+  accounts and is refused: add one account per call.
+- `name` (string, optional): the account's name, usually the service it signs in to.
+  Required unless `secret` is an `otpauth://` link with an issuer or label.
+- `issuer_domain` (string, optional): the service's domain, for example `github.com`.
+  Looked up from the name when left out.
+- `description` (string, optional): notes about the account.
+- `group_ids` (array of UUIDs, optional): groups from `list_groups`, each once. A token
+  with scoped groups must name at least one of them, so it can see the account it
+  added.
+
+It is all or nothing: if any input or group is refused, nothing is added, and the
+tool returns an error that starts with a code such as `GROUP_REQUIRED` or
+`SECRET_INVALID`. The response never includes the secret or a code: call `get_otp`
+with the returned `id` to read one. Authn8's Activity Log records "Account '[name]'
+added" with the device MCP, and one more entry for each group the account went into.
+
+**Example response:**
+```json
+{
+  "id": "5b0f7d1e-2c4a-4e8b-9f3d-7a6c1e2b4d8f",
+  "name": "GitHub",
+  "issuerDomain": "github.com",
+  "groups": [
+    { "id": "cfeba14a-e990-49e8-b6e5-61d63f7d68c8", "name": "Engineering" }
+  ]
 }
 ```
 

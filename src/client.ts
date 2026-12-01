@@ -9,10 +9,15 @@ const USER_AGENT = `authn8-mcp/${version}`;
 
 export const PACKAGE_VERSION = version;
 
+export interface Group {
+  id: string;
+  name: string;
+}
+
 export interface TokenInfo {
   businessName: string;
   tokenName: string;
-  scopedGroups: Array<{ id: string; name: string }>;
+  scopedGroups: Group[];
   accountCount: number;
   expiresAt: string;
 }
@@ -25,6 +30,25 @@ export interface Account {
 
 interface AccountsResponse {
   accounts: Account[];
+}
+
+interface GroupsResponse {
+  groups: Group[];
+}
+
+export interface AddAccountInput {
+  secret: string;
+  name?: string;
+  issuerDomain?: string;
+  description?: string;
+  groupIds?: string[];
+}
+
+export interface AddedAccount {
+  id: string;
+  name: string;
+  issuerDomain: string | null;
+  groups: Group[];
 }
 
 export interface OtpResponse {
@@ -75,7 +99,8 @@ async function readApiError(response: Response): Promise<string | null> {
 
 async function apiRequest<T>(
   endpoint: string,
-  method: string = "GET"
+  method: string = "GET",
+  body?: unknown
 ): Promise<T> {
   if (!API_KEY) {
     throw new Authn8Error(
@@ -92,6 +117,7 @@ async function apiRequest<T>(
       "User-Agent": USER_AGENT,
       "Content-Type": "application/json",
     },
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
 
   if (!response.ok) {
@@ -163,6 +189,21 @@ function servedFromCache(): boolean {
 
 export async function getOtp(accountId: string): Promise<OtpResponse> {
   return apiRequest<OtpResponse>(`/api/pat/otp/${accountId}`);
+}
+
+export async function listGroups(): Promise<Group[]> {
+  const response = await apiRequest<GroupsResponse>("/api/pat/groups");
+  return response.groups;
+}
+
+export async function addAccount(input: AddAccountInput): Promise<AddedAccount> {
+  const account = await apiRequest<AddedAccount>(
+    "/api/pat/accounts",
+    "POST",
+    input
+  );
+  accountsCache = null;
+  return account;
 }
 
 function matchAccounts(accounts: Account[], name: string): Account[] {
