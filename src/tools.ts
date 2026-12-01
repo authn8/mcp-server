@@ -29,6 +29,7 @@ const getOtpOutput = z.object({
   name: z.string().optional(),
   code: z.string().optional(),
   length: z.number().int(),
+  remainingSeconds: z.number().int().optional(),
   multipleMatches: z.array(accountShape).optional(),
 });
 
@@ -62,7 +63,7 @@ export const toolDefinitions = {
   },
   get_otp: {
     description:
-      "Generates a TOTP code for a specific account. REQUIRED: Provide either account_id OR account_name (at least one must be specified). Errors: Returns 'No account found' if the name doesn't match any account. Returns 'Multiple accounts match' with a list of matches in the 'multipleMatches' field if the name is ambiguous - use the returned account_id to retry.",
+      "Generates a TOTP code for a specific account. REQUIRED: Provide either account_id OR account_name (at least one must be specified). Returns name, code, length and remainingSeconds, the seconds until the code changes: if you need a fresh code, wait that long instead of calling again. Errors: Returns 'No account found' if the name doesn't match any account. Returns 'Multiple accounts match' with a list of matches in the 'multipleMatches' field if the name is ambiguous - use the returned account_id to retry.",
     inputSchema: z.object({
       account_id: z
         .uuid()
@@ -199,6 +200,7 @@ export async function handleGetOtp(args: {
     name: otp.name,
     code: otp.code,
     length: otp.length,
+    remainingSeconds: otp.remainingSeconds,
   });
 }
 

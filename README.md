@@ -156,9 +156,13 @@ the name, the tool returns them in `multipleMatches` so you can retry with an
 {
   "name": "AWS Production",
   "code": "483920",
-  "length": 6
+  "length": 6,
+  "remainingSeconds": 17
 }
 ```
+
+`remainingSeconds` is the number of seconds until the code changes. To get a fresh
+code, wait that long and call once, instead of calling until the code changes.
 
 **Ambiguous match:**
 ```json

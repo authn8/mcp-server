@@ -55,6 +55,7 @@ export interface OtpResponse {
   name: string;
   code: string;
   length: number;
+  remainingSeconds: number;
 }
 
 export class Authn8Error extends Error {
