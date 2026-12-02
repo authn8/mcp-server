@@ -250,7 +250,9 @@ Run `npx -y @authn8/mcp-server` as a stdio server with `AUTHN8_API_KEY` set.
 | `AUTHN8_API_URL` | No | `https://api.authn8.com` | API base URL |
 
 On startup the server checks the token and prints the business name, token name,
-account count and expiry date to stderr. It exits if the token is missing or rejected.
+account count and expiry date to stderr. If the token is missing or rejected, it prints
+why and keeps running: clients can still list the tools, and every tool call returns
+that error until the token is fixed.
 
 ## Tools
 

@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { validateToken, PACKAGE_VERSION, type TokenInfo } from "./client.js";
+import { getTokenInfo, PACKAGE_VERSION, type TokenInfo } from "./client.js";
 import {
   toolDefinitions,
   handleListAccounts,
@@ -40,19 +40,24 @@ function toErrorResult(error: unknown) {
   };
 }
 
-async function main(): Promise<void> {
-  let tokenInfo: TokenInfo;
-  try {
-    tokenInfo = await validateToken();
-  } catch (error) {
-    console.error(
-      "Error:",
-      error instanceof Error ? error.message : String(error)
-    );
-    process.exit(1);
-  }
+function displayTokenProblem(error: unknown): void {
+  console.error(`Authn8 MCP Server v${PACKAGE_VERSION}`);
+  console.error(
+    "Warning:",
+    error instanceof Error ? error.message : String(error)
+  );
+  console.error(
+    "The server is running, and every tool call returns this error until the token is fixed."
+  );
+  console.error("");
+}
 
-  displayStartupInfo(tokenInfo);
+async function main(): Promise<void> {
+  try {
+    displayStartupInfo(await getTokenInfo());
+  } catch (error) {
+    displayTokenProblem(error);
+  }
 
   const server = new McpServer({
     name: "authn8-mcp",

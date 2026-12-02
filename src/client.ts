@@ -105,26 +105,33 @@ async function apiRequest<T>(
 ): Promise<T> {
   if (!API_KEY) {
     throw new Authn8Error(
-      "AUTHN8_API_KEY environment variable is not set. Set it to an MCP token from Settings > MCP Tokens in Authn8."
+      "AUTHN8_API_KEY environment variable is not set. Set it to an MCP token from Settings > Tokens > MCP Tokens in Authn8."
     );
   }
 
   const url = `${API_URL}${endpoint}`;
 
-  const response = await fetch(url, {
-    method,
-    headers: {
-      Authorization: `Bearer ${API_KEY}`,
-      "User-Agent": USER_AGENT,
-      "Content-Type": "application/json",
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${API_KEY}`,
+        "User-Agent": USER_AGENT,
+        "Content-Type": "application/json",
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (error) {
+    throw new Authn8Error(
+      `Failed to connect to Authn8 API. Please check AUTHN8_API_URL (${API_URL}). Error: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
 
   if (!response.ok) {
     if (response.status === 401) {
       throw new Authn8Error(
-        "Token is invalid, expired or revoked. Check it under Settings > MCP Tokens in Authn8.",
+        "Token is invalid, expired or revoked. Check it under Settings > Tokens > MCP Tokens in Authn8.",
         401
       );
     }
@@ -226,17 +233,4 @@ export async function findAccountByName(name: string): Promise<Account[]> {
   }
 
   return matchAccounts(await listAccounts(true), name);
-}
-
-export async function validateToken(): Promise<TokenInfo> {
-  try {
-    return await getTokenInfo();
-  } catch (error) {
-    if (error instanceof Authn8Error) {
-      throw error;
-    }
-    throw new Authn8Error(
-      `Failed to connect to Authn8 API. Please check AUTHN8_API_URL (${API_URL}). Error: ${error instanceof Error ? error.message : String(error)}`
-    );
-  }
 }
