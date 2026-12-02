@@ -3,12 +3,12 @@
   "name": "io.github.authn8/mcp-server",
   "title": "Authn8",
   "description": "Shared 2FA for teams: let AI agents get TOTP codes for the accounts your Authn8 token can see.",
-  "websiteUrl": "https://authn8.com",
+  "websiteUrl": "https://authn8.com/integrations",
   "repository": {
     "url": "https://github.com/authn8/mcp-server",
     "source": "github"
   },
-  "version": "1.2.1",
+  "version": "1.2.2",
   "icons": [
     {
       "src": "https://authn8.com/apple-touch-icon.png",
@@ -20,7 +20,7 @@
     {
       "registryType": "npm",
       "identifier": "@authn8/mcp-server",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "transport": {
         "type": "stdio"
       },
