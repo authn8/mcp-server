@@ -38,7 +38,7 @@ const whoamiOutput = z.object({
   tokenName: z.string().optional(),
   businessName: z.string().optional(),
   scopedGroups: z.array(groupShape).optional(),
-  expiresAt: z.string().optional(),
+  expiresAt: z.string().nullable().optional(),
   accountCount: z.number().int(),
 });
 
@@ -75,7 +75,7 @@ export const toolDefinitions = {
         .string()
         .optional()
         .describe(
-          "Name or issuer domain to search for (case-insensitive partial match). If multiple accounts match, returns a list to choose from."
+          "Account name to search for (case-insensitive partial match). If no account name matches, issuer domains are searched instead. If multiple accounts match, returns a list to choose from."
         ),
     }),
     outputSchema: getOtpOutput,
@@ -214,7 +214,7 @@ export async function handleWhoami(): Promise<ToolResult> {
       id: g.id,
       name: g.name,
     })),
-    expiresAt: info.expiresAt,
+    expiresAt: info.expiresAt ?? null,
     accountCount: info.accountCount,
   });
 }

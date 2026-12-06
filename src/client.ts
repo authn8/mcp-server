@@ -19,7 +19,7 @@ export interface TokenInfo {
   tokenName: string;
   scopedGroups: Group[];
   accountCount: number;
-  expiresAt: string;
+  expiresAt: string | null;
 }
 
 export interface Account {
@@ -216,11 +216,16 @@ export async function addAccount(input: AddAccountInput): Promise<AddedAccount> 
 
 function matchAccounts(accounts: Account[], name: string): Account[] {
   const lowerName = name.toLowerCase();
+  const byName = accounts.filter((acc) =>
+    acc.name?.toLowerCase().includes(lowerName)
+  );
 
-  return accounts.filter(
-    (acc) =>
-      acc.name?.toLowerCase().includes(lowerName) ||
-      acc.issuerDomain?.toLowerCase().includes(lowerName)
+  if (byName.length > 0) {
+    return byName;
+  }
+
+  return accounts.filter((acc) =>
+    acc.issuerDomain?.toLowerCase().includes(lowerName)
   );
 }
 

@@ -282,8 +282,9 @@ Generates a TOTP code for a specific account.
 
 **Parameters:**
 - `account_id` (string, optional): UUID of the account
-- `account_name` (string, optional): name or issuer domain to search for
-  (case-insensitive partial match)
+- `account_name` (string, optional): account name to search for
+  (case-insensitive partial match); if no account name matches, issuer domains
+  are searched instead
 
 Provide either `account_id` or `account_name`. If more than one account matches
 the name, the tool returns them in `multipleMatches` so you can retry with an

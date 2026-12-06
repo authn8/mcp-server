@@ -10,7 +10,11 @@ import {
   handleAddAccount,
 } from "./tools.js";
 
-function formatDate(isoDate: string): string {
+function formatDate(isoDate: string | null): string {
+  if (!isoDate) {
+    return "Never";
+  }
+
   const date = new Date(isoDate);
   return date.toLocaleDateString("en-US", {
     month: "short",
