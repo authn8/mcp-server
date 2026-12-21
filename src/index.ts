@@ -71,9 +71,11 @@ async function main(): Promise<void> {
   server.registerTool(
     "list_accounts",
     {
+      title: toolDefinitions.list_accounts.title,
       description: toolDefinitions.list_accounts.description,
       inputSchema: toolDefinitions.list_accounts.inputSchema,
       outputSchema: toolDefinitions.list_accounts.outputSchema,
+      annotations: toolDefinitions.list_accounts.annotations,
     },
     async () => {
       try {
@@ -87,9 +89,11 @@ async function main(): Promise<void> {
   server.registerTool(
     "get_otp",
     {
+      title: toolDefinitions.get_otp.title,
       description: toolDefinitions.get_otp.description,
       inputSchema: toolDefinitions.get_otp.inputSchema,
       outputSchema: toolDefinitions.get_otp.outputSchema,
+      annotations: toolDefinitions.get_otp.annotations,
     },
     async (args) => {
       try {
@@ -105,9 +109,11 @@ async function main(): Promise<void> {
   server.registerTool(
     "whoami",
     {
+      title: toolDefinitions.whoami.title,
       description: toolDefinitions.whoami.description,
       inputSchema: toolDefinitions.whoami.inputSchema,
       outputSchema: toolDefinitions.whoami.outputSchema,
+      annotations: toolDefinitions.whoami.annotations,
     },
     async () => {
       try {
@@ -121,9 +127,11 @@ async function main(): Promise<void> {
   server.registerTool(
     "list_groups",
     {
+      title: toolDefinitions.list_groups.title,
       description: toolDefinitions.list_groups.description,
       inputSchema: toolDefinitions.list_groups.inputSchema,
       outputSchema: toolDefinitions.list_groups.outputSchema,
+      annotations: toolDefinitions.list_groups.annotations,
     },
     async () => {
       try {
@@ -137,9 +145,11 @@ async function main(): Promise<void> {
   server.registerTool(
     "add_account",
     {
+      title: toolDefinitions.add_account.title,
       description: toolDefinitions.add_account.description,
       inputSchema: toolDefinitions.add_account.inputSchema,
       outputSchema: toolDefinitions.add_account.outputSchema,
+      annotations: toolDefinitions.add_account.annotations,
     },
     async (args) => {
       try {

@@ -54,16 +54,34 @@ const addAccountOutput = z.object({
   groups: z.array(groupShape).optional(),
 });
 
+const readTool = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+};
+
+const writeTool = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: false,
+  openWorldHint: false,
+};
+
 export const toolDefinitions = {
   list_accounts: {
+    title: "List 2FA Accounts",
+    annotations: readTool,
     description:
       "Returns all 2FA accounts accessible to this token. Use this to see what accounts are available before requesting an OTP code. Each account includes: id (UUID for get_otp), name, and issuerDomain. Returns an empty list if no accounts are accessible.",
     inputSchema: z.object({}),
     outputSchema: listAccountsOutput,
   },
   get_otp: {
+    title: "Get 2FA Code",
+    annotations: writeTool,
     description:
-      "Generates a TOTP code for a specific account. REQUIRED: Provide either account_id OR account_name (at least one must be specified). Returns name, code, length and remainingSeconds, the seconds until the code changes: if you need a fresh code, wait that long instead of calling again. Errors: Returns 'No account found' if the name doesn't match any account. Returns 'Multiple accounts match' with a list of matches in the 'multipleMatches' field if the name is ambiguous - use the returned account_id to retry.",
+      "Generates a 2FA code (time-based, or the next counter-based code) for a specific account. REQUIRED: Provide either account_id OR account_name (at least one must be specified). Returns name, code, length and remainingSeconds, the seconds until the code changes: if you need a fresh code, wait that long instead of calling again. Errors: Returns 'No account found' if the name doesn't match any account. Returns 'Multiple accounts match' with a list of matches in the 'multipleMatches' field if the name is ambiguous - use the returned account_id to retry.",
     inputSchema: z.object({
       account_id: z
         .uuid()
@@ -81,18 +99,24 @@ export const toolDefinitions = {
     outputSchema: getOtpOutput,
   },
   whoami: {
+    title: "Get Token Details",
+    annotations: readTool,
     description:
       "Returns information about the current token and what it has access to, including the business name, token name, scoped groups, account count, and expiration date.",
     inputSchema: z.object({}),
     outputSchema: whoamiOutput,
   },
   list_groups: {
+    title: "List Groups",
+    annotations: readTool,
     description:
       "Returns the groups this token can add accounts to: groups its team member owns or is a group admin of, and only the token's own groups if it is limited to some. Each group includes: id (UUID for add_account's group_ids) and name. Call this before add_account. Returns an empty list if there are none.",
     inputSchema: z.object({}),
     outputSchema: listGroupsOutput,
   },
   add_account: {
+    title: "Add 2FA Account",
+    annotations: writeTool,
     description:
       "Adds one shared 2FA account from its secret and puts it in the chosen groups. Call list_groups first: only groups from list_groups are accepted, and a token limited to groups must put the account in at least one of them. All or nothing: if any input or group id is refused, nothing is added. Returns the new account's id, name, issuerDomain and groups, never a code: call get_otp with the id to read one. Errors start with a code, for example GROUP_REQUIRED or SECRET_INVALID.",
     inputSchema: z.object({
